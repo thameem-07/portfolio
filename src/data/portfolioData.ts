@@ -310,6 +310,6 @@ export const PORTFOLIO_DATA = {
     invitation: "LET'S BUILD SOMETHING.",
     email: "muhammadhthameem123@gmail.com",
     github: "https://github.com/thameem-07",
-    linkedin: "https://www.linkedin.com/in/mohamed-thameem-0b925b331",
+    linkedin: "https://www.linkedin.com/in/mohamed-thameem-05529a37a",
   },
 };
