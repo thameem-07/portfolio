@@ -109,20 +109,6 @@ export const PORTFOLIO_DATA = {
       githubUrl: "https://github.com/thameem-07/sih26125-security-platform",
       featured: true,
     },
-    {
-      id: "peak-gym-tracker",
-      name: "PEAK Gym Tracker",
-      category: "EXPERIMENTS",
-      year: "2025",
-      tagline: "Progressive overload and training volume analytics without subscription clutter.",
-      description:
-        "A distraction-free web utility built to capture training cadence, track micro-periodization, and calculate volume trends directly in the client without friction.",
-      editorialHighlight:
-        "Born out of personal gym sessions to eliminate complex bloatware and focus on pure lifting data.",
-      technologies: ["JavaScript", "Tailwind CSS", "LocalStorage", "Web APIs"],
-      githubUrl: "https://github.com/thameem-07/PEAK-gym-tracker",
-      featured: false,
-    },
   ] as ProjectItem[],
 
   categories: [
@@ -283,9 +269,11 @@ export const PORTFOLIO_DATA = {
   ] as SkillCategory[],
 
   education: {
-    degree: "B.Tech — Information Technology",
+    degree: "Bachelor of Technology (B.Tech)",
+    department: "Information Technology",
+    currentYear: "2nd Year",
     period: "2025 — Present",
-    institution: "Undergraduate Studies in Engineering & Technology",
+    institution: "SRM Institute of Science and Technology, Ramapuram Campus",
     description:
       "Core curriculum spanning algorithms, operating systems, database management systems, computer networks, and full-stack software development. Practicing engineering through projects, hackathons, and independent code exploration.",
   },

@@ -1,9 +1,24 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, FormEvent, ChangeEvent } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
-import { ArrowUpRight, Copy, Check, Mail, ArrowUp } from "lucide-react";
+import {
+  ArrowUpRight,
+  Copy,
+  Check,
+  Mail,
+  ArrowUp,
+  Send,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+} from "lucide-react";
 import { PORTFOLIO_DATA } from "@/data/portfolioData";
+import {
+  validateContactForm,
+  type ContactFieldErrors,
+  type ContactFormInput,
+} from "@/lib/contactValidation";
 
 function GithubIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
@@ -27,8 +42,20 @@ function LinkedinIcon({ className = "w-4 h-4" }: { className?: string }) {
 
 export default function ClosingStatement() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const isSubmittingRef = useRef(false);
   const { closing } = PORTFOLIO_DATA;
   const [copied, setCopied] = useState(false);
+
+  const [formData, setFormData] = useState<ContactFormInput>({
+    name: "",
+    email: "",
+    message: "",
+  });
+  const [fieldErrors, setFieldErrors] = useState<ContactFieldErrors>({});
+  const [submitStatus, setSubmitStatus] = useState<
+    "idle" | "submitting" | "success" | "error"
+  >("idle");
+  const [statusMessage, setStatusMessage] = useState<string>("");
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -46,6 +73,114 @@ export default function ClosingStatement() {
     setCopied(true);
     setTimeout(() => setCopied(false), 2400);
   };
+
+  const handleFieldChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target;
+    const fieldName = name as keyof ContactFormInput;
+
+    setFormData((prev) => ({ ...prev, [fieldName]: value }));
+
+    if (fieldErrors[fieldName]) {
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next[fieldName];
+        return next;
+      });
+    }
+
+    if (submitStatus === "success" || submitStatus === "error") {
+      setSubmitStatus("idle");
+      setStatusMessage("");
+    }
+  };
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (isSubmittingRef.current) {
+      return;
+    }
+
+    const validation = validateContactForm(formData);
+    if (!validation.isValid) {
+      setFieldErrors(validation.errors);
+      setSubmitStatus("idle");
+      setStatusMessage("");
+      return;
+    }
+
+    isSubmittingRef.current = true;
+    setFieldErrors({});
+    setSubmitStatus("submitting");
+    setStatusMessage("");
+
+    const configuredEndpoint = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT?.trim();
+    const isStaticExport = process.env.NEXT_PUBLIC_STATIC_EXPORT === "true";
+
+    if (isStaticExport && !configuredEndpoint) {
+      isSubmittingRef.current = false;
+      setSubmitStatus("error");
+      setStatusMessage(
+        "Direct form delivery requires a configured backend endpoint on static GitHub Pages. Please email muhammadhthameem123@gmail.com directly."
+      );
+      return;
+    }
+
+    const endpoint = configuredEndpoint || "/api/contact";
+
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(validation.data),
+      });
+
+      const payload = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        message?: string;
+        error?: string;
+        fieldErrors?: ContactFieldErrors;
+      } | null;
+
+      const isConfirmed =
+        response.ok && (configuredEndpoint ? payload?.ok !== false : payload?.ok === true);
+
+      if (!isConfirmed) {
+        if (payload?.fieldErrors) {
+          setFieldErrors(payload.fieldErrors);
+        }
+        setSubmitStatus("error");
+        setStatusMessage(
+          payload?.error ||
+            "Failed to send your message. Please try again or email directly."
+        );
+        return;
+      }
+
+      setFormData({ name: "", email: "", message: "" });
+      setFieldErrors({});
+      setSubmitStatus("success");
+      setStatusMessage(
+        payload?.message ||
+          "Message sent successfully! I'll get back to you soon."
+      );
+    } catch {
+      setSubmitStatus("error");
+      setStatusMessage(
+        "Network error while sending your message. Please check your connection and try again."
+      );
+    } finally {
+      isSubmittingRef.current = false;
+    }
+  };
+
+  const isSubmitting = submitStatus === "submitting";
+  const isSuccess = submitStatus === "success";
 
   return (
     <section
@@ -79,98 +214,294 @@ export default function ClosingStatement() {
           />
         </div>
 
-        {/* Invitation to build */}
-        <div className="pt-4 grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
-          <div className="lg:col-span-7 space-y-4">
-            <span className="font-mono text-xs text-[#8FE388] tracking-widest uppercase">
-              NEXT PHASE
-            </span>
-            <h3 className="text-3xl sm:text-4xl md:text-5xl font-light tracking-tight text-[#F4F5F2] font-display">
-              LET&apos;S BUILD SOMETHING.
-            </h3>
-            <p className="text-sm md:text-base text-[#8C948F] leading-relaxed max-w-xl">
-              Whether you want to discuss system architectures, challenge an approach,
-              collaborate on a student initiative, or simply exchange ideas on code.
-            </p>
-          </div>
+        {/* Invitation to build + Functional Contact Form */}
+        <div className="pt-4 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+          {/* Left Column: Invitation & Direct Links */}
+          <div className="lg:col-span-5 space-y-8">
+            <div className="space-y-4">
+              <span className="font-mono text-xs text-[#8FE388] tracking-widest uppercase">
+                NEXT PHASE
+              </span>
+              <h3 className="text-3xl sm:text-4xl md:text-5xl font-light tracking-tight text-[#F4F5F2] font-display">
+                LET&apos;S BUILD SOMETHING.
+              </h3>
+              <p className="text-sm md:text-base text-[#8C948F] leading-relaxed">
+                Whether you want to discuss system architectures, challenge an approach,
+                collaborate on a student initiative, or simply exchange ideas on code.
+              </p>
+            </div>
 
-          {/* Direct Working Links */}
-          <div className="lg:col-span-5 space-y-4">
-            {/* Email quick action card with copy interaction */}
-            <div className="p-4 bg-[#0E110F] border border-[#242925] flex items-center justify-between gap-4">
-              <div className="min-w-0">
-                <span className="font-mono text-[10px] text-[#8C948F] block uppercase tracking-wider">
-                  DIRECT EMAIL
-                </span>
-                <a
-                  href={`mailto:${closing.email}`}
-                  className="font-mono text-xs sm:text-sm text-[#F4F5F2] hover:text-[#8FE388] transition-colors truncate block"
+            {/* Direct Working Links */}
+            <div className="space-y-4">
+              {/* Email quick action card with copy interaction */}
+              <div className="p-4 bg-[#0E110F] border border-[#242925] flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <span className="font-mono text-[10px] text-[#8C948F] block uppercase tracking-wider">
+                    DIRECT EMAIL
+                  </span>
+                  <a
+                    href={`mailto:${closing.email}`}
+                    className="font-mono text-xs sm:text-sm text-[#F4F5F2] hover:text-[#8FE388] transition-colors truncate block"
+                  >
+                    {closing.email}
+                  </a>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="shrink-0 p-2 border border-[#242925] hover:border-[#8FE388] text-[#8C948F] hover:text-[#8FE388] transition-colors cursor-pointer"
+                  title="Copy email to clipboard"
+                  aria-label="Copy email address"
                 >
-                  {closing.email}
-                </a>
+                  {copied ? (
+                    <Check className="w-4 h-4 text-[#8FE388]" />
+                  ) : (
+                    <Copy className="w-4 h-4" />
+                  )}
+                </button>
               </div>
 
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className="shrink-0 p-2 border border-[#242925] hover:border-[#8FE388] text-[#8C948F] hover:text-[#8FE388] transition-colors"
-                title="Copy email to clipboard"
-                aria-label="Copy email address"
-              >
-                {copied ? <Check className="w-4 h-4 text-[#8FE388]" /> : <Copy className="w-4 h-4" />}
-              </button>
+              {/* Links list */}
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <a
+                  href={closing.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-3 border border-[#242925] hover:border-[#8FE388]/60 bg-[#0B0D0C] flex items-center justify-between text-xs font-mono text-[#F4F5F2] hover:text-[#8FE388] transition-colors group"
+                >
+                  <span className="flex items-center gap-2">
+                    <GithubIcon className="w-3.5 h-3.5 text-[#8C948F] group-hover:text-[#8FE388]" />
+                    GITHUB
+                  </span>
+                  <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
+
+                <a
+                  href={closing.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-3 border border-[#242925] hover:border-[#8FE388]/60 bg-[#0B0D0C] flex items-center justify-between text-xs font-mono text-[#F4F5F2] hover:text-[#8FE388] transition-colors group"
+                >
+                  <span className="flex items-center gap-2">
+                    <LinkedinIcon className="w-3.5 h-3.5 text-[#8C948F] group-hover:text-[#8FE388]" />
+                    LINKEDIN
+                  </span>
+                  <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
+
+                <a
+                  href={`mailto:${closing.email}`}
+                  className="p-3 border border-[#242925] hover:border-[#8FE388]/60 bg-[#0B0D0C] flex items-center justify-between text-xs font-mono text-[#F4F5F2] hover:text-[#8FE388] transition-colors group"
+                >
+                  <span className="flex items-center gap-2">
+                    <Mail className="w-3.5 h-3.5 text-[#8C948F] group-hover:text-[#8FE388]" />
+                    SEND EMAIL
+                  </span>
+                  <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
+
+                <a
+                  href="#hero"
+                  className="p-3 border border-[#242925] hover:border-[#8FE388]/60 bg-[#0B0D0C] flex items-center justify-between text-xs font-mono text-[#F4F5F2] hover:text-[#8FE388] transition-colors group"
+                >
+                  <span className="flex items-center gap-2">
+                    <ArrowUp className="w-3.5 h-3.5 text-[#8C948F] group-hover:text-[#8FE388]" />
+                    BACK TO TOP
+                  </span>
+                  <span className="text-[#8FE388] text-xs">↑</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Direct Message Form */}
+          <div className="lg:col-span-7 bg-[#0E110F] border border-[#242925] p-6 sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#242925] pb-4 mb-6 font-mono text-[11px]">
+              <span className="text-[#8FE388] tracking-wider uppercase">
+                DIRECT MESSAGE // DISPATCH
+              </span>
+              <span className="text-[#8C948F]">ALL FIELDS REQUIRED</span>
             </div>
 
-            {/* Links list */}
-            <div className="grid grid-cols-2 gap-3 pt-2">
-              <a
-                href={closing.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 border border-[#242925] hover:border-[#8FE388]/60 bg-[#0B0D0C] flex items-center justify-between text-xs font-mono text-[#F4F5F2] hover:text-[#8FE388] transition-colors group"
-              >
-                <span className="flex items-center gap-2">
-                  <GithubIcon className="w-3.5 h-3.5 text-[#8C948F] group-hover:text-[#8FE388]" />
-                  GITHUB
-                </span>
-                <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </a>
+            <form onSubmit={handleSubmit} noValidate className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                {/* Name Field */}
+                <div className="space-y-2">
+                  <label
+                    htmlFor="contact-name"
+                    className="block font-mono text-[11px] tracking-wider uppercase text-[#8C948F]"
+                  >
+                    Name
+                  </label>
+                  <input
+                    id="contact-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    required
+                    disabled={isSubmitting}
+                    value={formData.name}
+                    onChange={handleFieldChange}
+                    placeholder="Your full name"
+                    aria-invalid={Boolean(fieldErrors.name)}
+                    aria-describedby={
+                      fieldErrors.name ? "contact-name-error" : undefined
+                    }
+                    className={`w-full px-4 py-3 bg-[#0B0D0C] border text-sm text-[#F4F5F2] placeholder:text-[#8C948F]/50 transition-all duration-200 focus:outline-none focus:ring-1 disabled:opacity-60 disabled:cursor-not-allowed ${
+                      fieldErrors.name
+                        ? "border-red-500/70 focus:border-red-400 focus:ring-red-400/30"
+                        : "border-[#242925] hover:border-[#3A433D] focus:border-[#8FE388] focus:ring-[#8FE388]/30"
+                    }`}
+                  />
+                  {fieldErrors.name && (
+                    <p
+                      id="contact-name-error"
+                      role="alert"
+                      className="font-mono text-[11px] text-red-400"
+                    >
+                      {fieldErrors.name}
+                    </p>
+                  )}
+                </div>
 
-              <a
-                href={closing.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 border border-[#242925] hover:border-[#8FE388]/60 bg-[#0B0D0C] flex items-center justify-between text-xs font-mono text-[#F4F5F2] hover:text-[#8FE388] transition-colors group"
-              >
-                <span className="flex items-center gap-2">
-                  <LinkedinIcon className="w-3.5 h-3.5 text-[#8C948F] group-hover:text-[#8FE388]" />
-                  LINKEDIN
-                </span>
-                <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </a>
+                {/* Email Field */}
+                <div className="space-y-2">
+                  <label
+                    htmlFor="contact-email"
+                    className="block font-mono text-[11px] tracking-wider uppercase text-[#8C948F]"
+                  >
+                    Email Address
+                  </label>
+                  <input
+                    id="contact-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    disabled={isSubmitting}
+                    value={formData.email}
+                    onChange={handleFieldChange}
+                    placeholder="you@example.com"
+                    aria-invalid={Boolean(fieldErrors.email)}
+                    aria-describedby={
+                      fieldErrors.email ? "contact-email-error" : undefined
+                    }
+                    className={`w-full px-4 py-3 bg-[#0B0D0C] border text-sm text-[#F4F5F2] placeholder:text-[#8C948F]/50 transition-all duration-200 focus:outline-none focus:ring-1 disabled:opacity-60 disabled:cursor-not-allowed ${
+                      fieldErrors.email
+                        ? "border-red-500/70 focus:border-red-400 focus:ring-red-400/30"
+                        : "border-[#242925] hover:border-[#3A433D] focus:border-[#8FE388] focus:ring-[#8FE388]/30"
+                    }`}
+                  />
+                  {fieldErrors.email && (
+                    <p
+                      id="contact-email-error"
+                      role="alert"
+                      className="font-mono text-[11px] text-red-400"
+                    >
+                      {fieldErrors.email}
+                    </p>
+                  )}
+                </div>
+              </div>
 
-              <a
-                href={`mailto:${closing.email}`}
-                className="p-3 border border-[#242925] hover:border-[#8FE388]/60 bg-[#0B0D0C] flex items-center justify-between text-xs font-mono text-[#F4F5F2] hover:text-[#8FE388] transition-colors group"
-              >
-                <span className="flex items-center gap-2">
-                  <Mail className="w-3.5 h-3.5 text-[#8C948F] group-hover:text-[#8FE388]" />
-                  SEND EMAIL
-                </span>
-                <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </a>
+              {/* Message Field */}
+              <div className="space-y-2">
+                <label
+                  htmlFor="contact-message"
+                  className="block font-mono text-[11px] tracking-wider uppercase text-[#8C948F]"
+                >
+                  Message
+                </label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  rows={5}
+                  required
+                  disabled={isSubmitting}
+                  value={formData.message}
+                  onChange={handleFieldChange}
+                  placeholder="Share what you're working on, a question, or an opportunity..."
+                  aria-invalid={Boolean(fieldErrors.message)}
+                  aria-describedby={
+                    fieldErrors.message ? "contact-message-error" : undefined
+                  }
+                  className={`w-full px-4 py-3 bg-[#0B0D0C] border text-sm text-[#F4F5F2] placeholder:text-[#8C948F]/50 leading-relaxed resize-y min-h-[132px] transition-all duration-200 focus:outline-none focus:ring-1 disabled:opacity-60 disabled:cursor-not-allowed ${
+                    fieldErrors.message
+                      ? "border-red-500/70 focus:border-red-400 focus:ring-red-400/30"
+                      : "border-[#242925] hover:border-[#3A433D] focus:border-[#8FE388] focus:ring-[#8FE388]/30"
+                  }`}
+                />
+                {fieldErrors.message && (
+                  <p
+                    id="contact-message-error"
+                    role="alert"
+                    className="font-mono text-[11px] text-red-400"
+                  >
+                    {fieldErrors.message}
+                  </p>
+                )}
+              </div>
 
-              <a
-                href="#hero"
-                className="p-3 border border-[#242925] hover:border-[#8FE388]/60 bg-[#0B0D0C] flex items-center justify-between text-xs font-mono text-[#F4F5F2] hover:text-[#8FE388] transition-colors group"
-              >
-                <span className="flex items-center gap-2">
-                  <ArrowUp className="w-3.5 h-3.5 text-[#8C948F] group-hover:text-[#8FE388]" />
-                  BACK TO TOP
-                </span>
-                <span className="text-[#8FE388] text-xs">↑</span>
-              </a>
-            </div>
+              {/* Feedback Banner */}
+              {submitStatus === "success" && statusMessage && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="p-3.5 bg-[#243528]/60 border border-[#8FE388]/40 text-xs sm:text-sm text-[#8FE388] flex items-start gap-2.5"
+                >
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{statusMessage}</span>
+                </div>
+              )}
+
+              {submitStatus === "error" && statusMessage && (
+                <div
+                  role="alert"
+                  aria-live="assertive"
+                  className="p-3.5 bg-red-950/35 border border-red-500/40 text-xs sm:text-sm text-red-300 flex items-start gap-2.5"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
+                  <span>{statusMessage}</span>
+                </div>
+              )}
+
+              {/* Submit Button Row */}
+              <div className="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <p className="font-mono text-[11px] text-[#8C948F]">
+                  Delivered directly to{" "}
+                  <span className="text-[#F4F5F2]">{closing.email}</span>
+                </p>
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  aria-busy={isSubmitting}
+                  className={`inline-flex items-center justify-center gap-2.5 px-6 py-3 font-mono text-xs tracking-wider uppercase font-medium transition-all duration-200 cursor-pointer disabled:cursor-not-allowed ${
+                    isSuccess
+                      ? "bg-[#243528] text-[#8FE388] border border-[#8FE388]/60 hover:bg-[#243528]/80"
+                      : "bg-[#8FE388] text-[#0B0D0C] border border-[#8FE388] hover:bg-[#a3ea9c] active:scale-[0.99] disabled:opacity-70"
+                  }`}
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Sending...</span>
+                    </>
+                  ) : isSuccess ? (
+                    <>
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>Message Sent</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Send Message</span>
+                      <Send className="w-3.5 h-3.5" />
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       </div>

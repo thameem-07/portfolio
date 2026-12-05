@@ -45,29 +45,56 @@ export default function EducationSection() {
           </div>
 
           <div className="pl-6 md:pl-8 space-y-4">
-            {/* Step 1: Year appears first */}
+            {/* Step 1: Period & Current Year badges appear first */}
             <motion.div
               initial={{ opacity: 0, x: -10 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.4, delay: 0.1 }}
-              className="font-mono text-xs text-[#8FE388] px-2.5 py-0.5 border border-[#8FE388]/30 bg-[#243528]/50 inline-block"
+              className="flex flex-wrap items-center gap-2.5"
             >
-              {education.period}
+              <span className="font-mono text-xs text-[#8FE388] px-2.5 py-0.5 border border-[#8FE388]/30 bg-[#243528]/50 inline-block">
+                {education.period}
+              </span>
+              <span className="font-mono text-xs text-[#F4F5F2] px-2.5 py-0.5 border border-[#242925] bg-[#0E110F] inline-block uppercase tracking-wider">
+                {education.currentYear}
+              </span>
             </motion.div>
 
-            {/* Step 2: Title appears second */}
+            {/* Step 2: College, Degree & Department appear second */}
             <motion.div
               initial={{ opacity: 0, y: 15 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.25 }}
+              className="space-y-3"
             >
-              <h3 className="text-2xl sm:text-3xl font-light text-[#F4F5F2] font-display">
-                {education.degree}
-              </h3>
-              <div className="font-mono text-xs text-[#8C948F] mt-1">
-                {education.institution}
+              <div>
+                <h3 className="text-2xl sm:text-3xl font-light text-[#F4F5F2] font-display leading-snug">
+                  {education.institution}
+                </h3>
+                <div className="text-base sm:text-lg font-light text-[#8FE388] mt-1.5">
+                  {education.degree}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 max-w-xl">
+                <div className="p-3 bg-[#0E110F] border border-[#242925]">
+                  <span className="font-mono text-[10px] tracking-widest uppercase text-[#8C948F] block">
+                    DEPARTMENT
+                  </span>
+                  <span className="text-sm text-[#F4F5F2] mt-1 block">
+                    {education.department}
+                  </span>
+                </div>
+                <div className="p-3 bg-[#0E110F] border border-[#242925]">
+                  <span className="font-mono text-[10px] tracking-widest uppercase text-[#8C948F] block">
+                    CURRENT YEAR
+                  </span>
+                  <span className="text-sm text-[#F4F5F2] mt-1 block">
+                    {education.currentYear}
+                  </span>
+                </div>
               </div>
             </motion.div>
 
