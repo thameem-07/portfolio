@@ -1,26 +1,91 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --canvas: #0B0D0C;
+  --text-main: #F4F5F2;
+  --text-dim: #8C948F;
+  --accent: #8FE388;
+  --accent-muted: #243528;
+  --line: #242925;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--canvas);
+  --color-text-main: var(--text-main);
+  --color-text-dim: var(--text-dim);
+  --color-accent: var(--accent);
+  --color-accent-muted: var(--accent-muted);
+  --color-line: var(--line);
+  --font-display: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: #0B0D0C;
+  color: #F4F5F2;
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #0B0D0C;
+  color: #F4F5F2;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+::selection {
+  background-color: #8FE388;
+  color: #0B0D0C;
+}
+
+/* Custom hairline borders and editorial utilities */
+.editorial-border-b {
+  border-bottom: 1px solid #242925;
+}
+
+.editorial-border-t {
+  border-top: 1px solid #242925;
+}
+
+.editorial-border {
+  border: 1px solid #242925;
+}
+
+/* Subtle architectural grid pattern for hero */
+.bg-grid-subtle {
+  background-image: 
+    linear-gradient(to right, rgba(36, 41, 37, 0.4) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(36, 41, 37, 0.4) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0B0D0C;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #242925;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #243528;
+}
+
+/* Focus states for accessibility */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #8FE388;
+  outline-offset: 4px;
 }

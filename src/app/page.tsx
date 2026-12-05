@@ -1,69 +1,83 @@
-import Image from "next/image";
+import ScrollProgress from "@/components/ScrollProgress";
+import Hero from "@/components/Hero";
+import SignatureSequence from "@/components/SignatureSequence";
+import SectionDivider from "@/components/SectionDivider";
+import PersonalNarrative from "@/components/PersonalNarrative";
+import WhatIBuild from "@/components/WhatIBuild";
+import FeaturedProjectPin from "@/components/FeaturedProjectPin";
+import TheWayIBuild from "@/components/TheWayIBuild";
+import TopologyMap from "@/components/TopologyMap";
+import SkillsSection from "@/components/SkillsSection";
+import EducationSection from "@/components/EducationSection";
+import WorkTimeline from "@/components/WorkTimeline";
+import BeyondCode from "@/components/BeyondCode";
+import ClosingStatement from "@/components/ClosingStatement";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="flex flex-col w-full relative">
+      {/* 0. Minimal 1.5px Accent Scroll Progress Bar */}
+      <ScrollProgress />
+
+      {/* 1. Identity & Layered Parallax Hero */}
+      <Hero />
+
+      {/* 2. Signature Scroll-Driven Pinned Typography Sequence */}
+      <SignatureSequence />
+
+      {/* Visual Transition */}
+      <SectionDivider number="01" tag="STORY" />
+
+      {/* 3. Personal Narrative with Phrase Reveals */}
+      <PersonalNarrative />
+
+      {/* Visual Transition */}
+      <SectionDivider number="02" tag="TAXONOMY" />
+
+      {/* 4. What I Build with Layered Scroll & Card Parallax */}
+      <WhatIBuild />
+
+      {/* 5. Signature Pinned Case Study: VoltWise AI */}
+      <FeaturedProjectPin />
+
+      {/* Visual Transition */}
+      <SectionDivider number="03" tag="PROCESS" />
+
+      {/* 6. The Way I Build with Dynamic Growing Connector Lines */}
+      <TheWayIBuild />
+
+      {/* Visual Transition */}
+      <SectionDivider number="04" tag="TOPOLOGY" />
+
+      {/* 7. Areas I Keep Exploring (Topology Map Construction) */}
+      <TopologyMap />
+
+      {/* Visual Transition */}
+      <SectionDivider number="05" tag="REPERTOIRE" />
+
+      {/* 8. Skills Categorical Reveal with Expanding Rules */}
+      <SkillsSection />
+
+      {/* Visual Transition */}
+      <SectionDivider number="06" tag="EDUCATION" />
+
+      {/* 9. Education Timeline Progression */}
+      <EducationSection />
+
+      {/* Visual Transition */}
+      <SectionDivider number="07" tag="ARCHIVE" />
+
+      {/* 10. Selected Work Editorial Archive */}
+      <WorkTimeline />
+
+      {/* Visual Transition */}
+      <SectionDivider number="08" tag="PERSPECTIVES" />
+
+      {/* 11. Beyond Code with Differential Parallax Cards */}
+      <BeyondCode />
+
+      {/* 12. Final Statement with Scale Reveal & Culmination */}
+      <ClosingStatement />
     </div>
   );
 }
