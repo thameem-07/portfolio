@@ -1,0 +1,75 @@
+{
+  "trained_at": "2026-12-09T07:21:02.614253+00:00",
+  "dataset_url": "https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip",
+  "model_file": "artifacts/spam_classifier.joblib",
+  "dataset_summary": {
+    "raw_rows": 5574,
+    "valid_rows": 5574,
+    "duplicates_removed": 414,
+    "deduplicated_rows": 5160,
+    "label_distribution_before": {
+      "ham": 4827,
+      "spam": 747
+    },
+    "label_distribution_after": {
+      "ham": 4518,
+      "spam": 642
+    }
+  },
+  "split": {
+    "test_size": 0.2,
+    "random_state": 42,
+    "stratified": true,
+    "train_samples": 4128,
+    "test_samples": 1032
+  },
+  "metrics": {
+    "accuracy": 0.9709,
+    "spam_precision": 1.0,
+    "spam_recall": 0.7656,
+    "spam_f1_score": 0.8673
+  },
+  "confusion_matrix": {
+    "labels": [
+      "ham",
+      "spam"
+    ],
+    "matrix": [
+      [
+        904,
+        0
+      ],
+      [
+        30,
+        98
+      ]
+    ]
+  },
+  "classification_report": {
+    "ham": {
+      "precision": 0.9678800856531049,
+      "recall": 1.0,
+      "f1-score": 0.9836779107725789,
+      "support": 904.0
+    },
+    "spam": {
+      "precision": 1.0,
+      "recall": 0.765625,
+      "f1-score": 0.8672566371681416,
+      "support": 128.0
+    },
+    "accuracy": 0.9709302325581395,
+    "macro avg": {
+      "precision": 0.9839400428265525,
+      "recall": 0.8828125,
+      "f1-score": 0.9254672739703602,
+      "support": 1032.0
+    },
+    "weighted avg": {
+      "precision": 0.9718639509984562,
+      "recall": 0.9709302325581395,
+      "f1-score": 0.9692380628836564,
+      "support": 1032.0
+    }
+  }
+}

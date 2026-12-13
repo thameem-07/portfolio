@@ -1,0 +1,12 @@
+# Python version requirement: Python >= 3.12 (recommended on Render: PYTHON_VERSION=3.12.8)
+# Pinned serialization libraries match the versions that generated artifacts/spam_classifier.joblib
+fastapi>=0.115.0,<1.0.0
+uvicorn>=0.32.0,<1.0.0
+pydantic>=2.9.0,<3.0.0
+scikit-learn==1.9.1
+numpy==2.5.5
+scipy==1.18.1
+joblib==1.6.0
+# Training-only dependencies (used offline by train_model.py / train.py)
+pandas>=2.2.0,<4.0.0
+matplotlib>=3.9.0,<4.0.0

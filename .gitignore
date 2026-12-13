@@ -32,7 +32,21 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+.env.local
 !.env.example
+
+# local Express backend
+/backend/node_modules
+/backend/data/messages.json
+/backend/data/flagged_spam.json
+/backend/data/*.tmp
+
+# Python FastAPI ML service
+/ml-service/.venv
+/ml-service/**/__pycache__
+/ml-service/data/SMSSpamCollection
+/ml-service/data/*.zip
+*.pyc
 
 # vercel
 .vercel
