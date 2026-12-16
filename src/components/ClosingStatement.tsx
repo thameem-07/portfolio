@@ -12,6 +12,8 @@ import {
   Loader2,
   CheckCircle2,
   AlertCircle,
+  ShieldCheck,
+  ShieldAlert,
 } from "lucide-react";
 import { PORTFOLIO_DATA } from "@/data/portfolioData";
 import {
@@ -53,9 +55,12 @@ export default function ClosingStatement() {
   });
   const [fieldErrors, setFieldErrors] = useState<ContactFieldErrors>({});
   const [submitStatus, setSubmitStatus] = useState<
-    "idle" | "submitting" | "success" | "error"
+    "idle" | "submitting" | "success" | "flagged" | "error"
   >("idle");
   const [statusMessage, setStatusMessage] = useState<string>("");
+  const [classification, setClassification] = useState<"ham" | "spam" | null>(
+    null
+  );
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -90,9 +95,14 @@ export default function ClosingStatement() {
       });
     }
 
-    if (submitStatus === "success" || submitStatus === "error") {
+    if (
+      submitStatus === "success" ||
+      submitStatus === "flagged" ||
+      submitStatus === "error"
+    ) {
       setSubmitStatus("idle");
       setStatusMessage("");
+      setClassification(null);
     }
   };
 
@@ -108,6 +118,7 @@ export default function ClosingStatement() {
       setFieldErrors(validation.errors);
       setSubmitStatus("idle");
       setStatusMessage("");
+      setClassification(null);
       return;
     }
 
@@ -115,22 +126,24 @@ export default function ClosingStatement() {
     setFieldErrors({});
     setSubmitStatus("submitting");
     setStatusMessage("");
+    setClassification(null);
 
     const configuredEndpoint = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT?.trim();
     const isStaticExport = process.env.NEXT_PUBLIC_STATIC_EXPORT === "true";
 
-    if (isStaticExport && !configuredEndpoint) {
-      isSubmittingRef.current = false;
-      setSubmitStatus("error");
-      setStatusMessage(
-        "Direct form delivery requires a configured backend endpoint on static GitHub Pages. Please email muhammadhthameem123@gmail.com directly."
-      );
-      return;
-    }
-
-    const endpoint = configuredEndpoint || "/api/contact";
-
     try {
+      // Static GitHub Pages requires a configured backend contact API endpoint
+      if (isStaticExport && !configuredEndpoint) {
+        setSubmitStatus("error");
+        setStatusMessage(
+          "Online message delivery is not connected on this static preview yet. Your message is preserved below — please email muhammadhthameem123@gmail.com directly."
+        );
+        return;
+      }
+
+      // Submit strictly to the configured contact API (never call the ML API from the browser)
+      const endpoint = configuredEndpoint || "/api/contact";
+
       const response = await fetch(endpoint, {
         method: "POST",
         headers: {
@@ -142,13 +155,37 @@ export default function ClosingStatement() {
 
       const payload = (await response.json().catch(() => null)) as {
         ok?: boolean;
+        flagged?: boolean;
+        classification?: "ham" | "spam" | "unavailable";
         message?: string;
         error?: string;
         fieldErrors?: ContactFieldErrors;
       } | null;
 
+      if (
+        payload?.classification === "ham" ||
+        payload?.classification === "spam"
+      ) {
+        setClassification(payload.classification);
+      }
+
+      if (
+        response.status === 422 &&
+        (payload?.classification === "spam" || payload?.flagged === true)
+      ) {
+        // Preserve the user's original form contents so they can revise if needed
+        setClassification("spam");
+        setFieldErrors({});
+        setSubmitStatus("flagged");
+        setStatusMessage(
+          payload?.error ||
+            "Your message could not be accepted. Please revise your message or email muhammadhthameem123@gmail.com directly."
+        );
+        return;
+      }
+
       const isConfirmed =
-        response.ok && (configuredEndpoint ? payload?.ok !== false : payload?.ok === true);
+        response.ok && payload?.ok === true && payload?.flagged !== true;
 
       if (!isConfirmed) {
         if (payload?.fieldErrors) {
@@ -157,7 +194,7 @@ export default function ClosingStatement() {
         setSubmitStatus("error");
         setStatusMessage(
           payload?.error ||
-            "Failed to send your message. Please try again or email directly."
+            "Unable to send your message right now. Your text is still here — please try again shortly or email muhammadhthameem123@gmail.com directly."
         );
         return;
       }
@@ -172,7 +209,7 @@ export default function ClosingStatement() {
     } catch {
       setSubmitStatus("error");
       setStatusMessage(
-        "Network error while sending your message. Please check your connection and try again."
+        "Unable to reach the messaging service right now. Your message is still here — please try again shortly or email muhammadhthameem123@gmail.com directly."
       );
     } finally {
       isSubmittingRef.current = false;
@@ -181,6 +218,7 @@ export default function ClosingStatement() {
 
   const isSubmitting = submitStatus === "submitting";
   const isSuccess = submitStatus === "success";
+  const isFlagged = submitStatus === "flagged";
 
   return (
     <section
@@ -443,6 +481,30 @@ export default function ClosingStatement() {
                 )}
               </div>
 
+              {/* Subtle ML Classification Indicator */}
+              {classification && (
+                <div
+                  aria-live="polite"
+                  className={`inline-flex items-center gap-2 px-3 py-1.5 font-mono text-[11px] tracking-wide border ${
+                    classification === "ham"
+                      ? "bg-[#243528]/50 border-[#8FE388]/40 text-[#8FE388]"
+                      : "bg-amber-950/35 border-amber-500/40 text-amber-300"
+                  }`}
+                >
+                  {classification === "ham" ? (
+                    <>
+                      <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                      <span>HAM – Legitimate message</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+                      <span>SPAM – Potentially unwanted message</span>
+                    </>
+                  )}
+                </div>
+              )}
+
               {/* Feedback Banner */}
               {submitStatus === "success" && statusMessage && (
                 <div
@@ -451,6 +513,17 @@ export default function ClosingStatement() {
                   className="p-3.5 bg-[#243528]/60 border border-[#8FE388]/40 text-xs sm:text-sm text-[#8FE388] flex items-start gap-2.5"
                 >
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{statusMessage}</span>
+                </div>
+              )}
+
+              {submitStatus === "flagged" && statusMessage && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="p-3.5 bg-amber-950/30 border border-amber-500/40 text-xs sm:text-sm text-amber-200 flex items-start gap-2.5"
+                >
+                  <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
                   <span>{statusMessage}</span>
                 </div>
               )}
@@ -480,7 +553,9 @@ export default function ClosingStatement() {
                   className={`inline-flex items-center justify-center gap-2.5 px-6 py-3 font-mono text-xs tracking-wider uppercase font-medium transition-all duration-200 cursor-pointer disabled:cursor-not-allowed ${
                     isSuccess
                       ? "bg-[#243528] text-[#8FE388] border border-[#8FE388]/60 hover:bg-[#243528]/80"
-                      : "bg-[#8FE388] text-[#0B0D0C] border border-[#8FE388] hover:bg-[#a3ea9c] active:scale-[0.99] disabled:opacity-70"
+                      : isFlagged
+                        ? "bg-amber-950/50 text-amber-300 border border-amber-500/50 hover:bg-amber-950/70"
+                        : "bg-[#8FE388] text-[#0B0D0C] border border-[#8FE388] hover:bg-[#a3ea9c] active:scale-[0.99] disabled:opacity-70"
                   }`}
                 >
                   {isSubmitting ? (
@@ -492,6 +567,11 @@ export default function ClosingStatement() {
                     <>
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>Message Sent</span>
+                    </>
+                  ) : isFlagged ? (
+                    <>
+                      <ShieldAlert className="w-3.5 h-3.5" />
+                      <span>Queued for Review</span>
                     </>
                   ) : (
                     <>

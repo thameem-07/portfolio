@@ -1,0 +1,19 @@
+{
+  "name": "portfolio-contact-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Express contact API that screens messages via FastAPI ML spam detection and delivers HAM messages via Resend.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.7.6"
+  }
+}
